@@ -43,6 +43,7 @@ android_test {
         "android.test.runner",
         "android.test.base",
         "android.test.mock",
+        "extphonelib",
     ],
 
     jni_libs: [
