@@ -1,19 +1,9 @@
 -include ../../../frameworks/base/packages/SystemUI/proguard_common.flags
 
--keep class com.android.systemui.statusbar.tv.TvStatusBar
+-keep class com.android.systemui.tv.statusbar.TvStatusBar
 
--keep class com.android.systemui.tv.TvSystemUIInitializer {
+-keep class com.android.systemui.tv.dagger.TvSystemUIInitializer {
     *;
 }
 
 -keep,allowoptimization,allowaccessmodification class com.android.systemui.tv.DaggerTvGlobalRootComponent** { !synthetic *; }
-
-# TODO(b/284411203) delete the following rules
--keep class com.android.systemui.statusbar.notification.row.wrapper.NotificationHeaderViewWrapper {
-    public android.view.View getExpandButton();
-}
-
--keep class com.android.systemui.statusbar.notification.stack.NotificationChildrenContainer {
-    private com.android.systemui.statusbar.notification.row.wrapper.NotificationHeaderViewWrapper mNotificationHeaderWrapper;
-    private com.android.systemui.statusbar.notification.row.wrapper.NotificationHeaderViewWrapper mNotificationHeaderWrapperLowPriority;
-}
