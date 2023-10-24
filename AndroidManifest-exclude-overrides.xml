@@ -48,8 +48,6 @@
             tools:node="remove" />
         <service android:name=".screenrecord.RecordingService"
             tools:node="remove" />
-        <service android:name=".wallpapers.ImageWallpaper"
-            tools:node="remove" />
         <receiver android:name=".screenshot.ActionProxyReceiver"
             tools:node="remove" />
         <receiver android:name=".screenshot.DeleteScreenshotReceiver"
@@ -153,9 +151,6 @@
         <receiver android:name=".tuner.TunerService$ClearReceiver"
             tools:node="remove" />
         <receiver android:name=".statusbar.KeyboardShortcutsReceiver"
-            tools:node="remove" />
-        <!-- TODO(b/295161958) check if this can be removed safely -->
-        <activity android:name=".logcat.LogAccessDialogActivity"
             tools:node="remove" />
 
         <provider android:name="com.android.systemui.people.PeopleProvider"
