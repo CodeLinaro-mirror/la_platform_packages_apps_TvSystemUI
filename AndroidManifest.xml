@@ -30,6 +30,7 @@
     <uses-permission android:name="android.permission.MANAGE_SENSOR_PRIVACY" />
     <uses-permission android:name="android.permission.MANAGE_USB" />
     <uses-permission android:name="android.permission.STATUS_BAR_SERVICE" />
+    <uses-permission android:name="android.permission.HDMI_CEC" />
 
     <application
         android:appComponentFactory="com.android.systemui.tv.TvSystemUIAppComponentFactory"
@@ -92,6 +93,19 @@
             android:launchMode="singleTop"
             android:permission="android.permission.MANAGE_USB"
             android:theme="@style/BottomSheet" />
+
+        <!-- started from TvMediaOutputDialogFactory -->
+        <activity android:name=".tv.media.TvMediaOutputDialogActivity"
+                  android:excludeFromRecents="true"
+                  android:exported="true"
+                  android:finishOnCloseSystemDialogs="true"
+                  android:launchMode="singleTop"
+                  android:theme="@style/SidePanel">
+            <intent-filter>
+                <action android:name="com.android.systemui.TV_MEDIA_OUTPUT_DIALOG" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
     </application>
 </manifest>

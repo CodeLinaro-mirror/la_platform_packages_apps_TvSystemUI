@@ -43,7 +43,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Adapter for showing the {@link MediaItem}s in the {@link TvMediaOutputDialog}.
+ * Adapter for showing the {@link MediaItem}s in the {@link TvMediaOutputDialogActivity}.
  */
 public class TvMediaOutputAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
@@ -57,6 +57,7 @@ public class TvMediaOutputAdapter extends RecyclerView.Adapter<RecyclerView.View
 
     private final int mFocusedRadioTint;
     private final int mUnfocusedRadioTint;
+    private final int mCheckedRadioTint;
 
     TvMediaOutputAdapter(Context context, TvMediaOutputController mediaOutputController,
             MediaOutputController.Callback callback) {
@@ -67,6 +68,7 @@ public class TvMediaOutputAdapter extends RecyclerView.Adapter<RecyclerView.View
         Resources res = mContext.getResources();
         mFocusedRadioTint = res.getColor(R.color.media_dialog_radio_button_focused);
         mUnfocusedRadioTint = res.getColor(R.color.media_dialog_radio_button_unfocused);
+        mCheckedRadioTint = res.getColor(R.color.media_dialog_radio_button_checked);
 
         setHasStableIds(true);
     }
@@ -166,18 +168,7 @@ public class TvMediaOutputAdapter extends RecyclerView.Adapter<RecyclerView.View
             mTitle.setText(mediaDevice.getName());
 
             // Subtitle
-            CharSequence summary;
-            if (mediaDevice.getState()
-                    == LocalMediaManager.MediaDeviceState.STATE_CONNECTING_FAILED) {
-                summary =
-                        mContext.getString(
-                                com.android.systemui.R.string.media_output_dialog_connect_failed);
-            } else {
-                summary = mediaDevice.getSummary();
-            }
-            mSubtitle.setText(summary);
-            mSubtitle.setVisibility(summary != null && !summary.isEmpty()
-                    ? View.VISIBLE : View.GONE);
+            setSummary(mediaDevice);
 
             // Icon
             Drawable icon;
@@ -197,16 +188,43 @@ public class TvMediaOutputAdapter extends RecyclerView.Adapter<RecyclerView.View
             mIcon.setImageDrawable(icon);
 
             mRadioButton.setVisibility(mediaDevice.isConnected() ? View.VISIBLE : View.GONE);
+            mRadioButton.setChecked(isCurrentlyConnected(mediaDevice));
+            setRadioButtonColor();
+
             itemView.setOnFocusChangeListener((view, focused) -> {
-                mRadioButton.getButtonDrawable().setTint(
-                        focused ? mFocusedRadioTint : mUnfocusedRadioTint);
+                setSummary(mediaDevice);
+                setRadioButtonColor();
                 mTitle.setSelected(focused);
                 mSubtitle.setSelected(focused);
             });
 
             itemView.setOnClickListener(v -> transferOutput(mediaDevice));
+        }
 
-            mRadioButton.setChecked(isCurrentlyConnected(mediaDevice));
+        private void setRadioButtonColor() {
+            if (itemView.hasFocus()) {
+                mRadioButton.getButtonDrawable().setTint(
+                        mRadioButton.isChecked() ? mCheckedRadioTint : mFocusedRadioTint);
+            } else {
+                mRadioButton.getButtonDrawable().setTint(mUnfocusedRadioTint);
+            }
+        }
+
+        private void setSummary(MediaDevice mediaDevice) {
+            CharSequence summary;
+            if (mediaDevice.getState()
+                    == LocalMediaManager.MediaDeviceState.STATE_CONNECTING_FAILED) {
+                summary = mContext.getString(
+                        com.android.systemui.R.string.media_output_dialog_connect_failed);
+            } else {
+                summary = mediaDevice.getSummaryForTv(itemView.hasFocus()
+                        ? R.color.media_dialog_low_battery_focused
+                        : R.color.media_dialog_low_battery_unfocused);
+            }
+
+            mSubtitle.setText(summary);
+            mSubtitle.setVisibility(summary == null || summary.isEmpty()
+                    ? View.GONE : View.VISIBLE);
         }
 
         private void transferOutput(MediaDevice mediaDevice) {
