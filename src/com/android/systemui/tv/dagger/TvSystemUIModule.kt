@@ -80,7 +80,6 @@ import com.android.systemui.tv.privacy.PrivacyModule
 import com.android.systemui.tv.sensorprivacy.TvSensorPrivacyModule
 import com.android.systemui.tv.shade.TvNotificationShadeWindowController
 import com.android.systemui.tv.volume.dagger.TvVolumeModule
-import com.android.systemui.unfold.SysUIUnfoldStartableModule
 import com.android.systemui.usb.UsbAccessoryUriActivity
 import com.android.systemui.usb.UsbDebuggingActivity
 import com.android.systemui.usb.UsbDebuggingSecondaryUserActivity
@@ -128,7 +127,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
             ShadeEmptyImplModule::class,
             SmartRepliesInflationModule::class,
             StatusBarEventsModule::class,
-            SysUIUnfoldStartableModule::class,
             TvNotificationsModule::class,
             TvSensorPrivacyModule::class,
             TvVolumeModule::class,
