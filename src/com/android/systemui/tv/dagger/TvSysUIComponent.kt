@@ -15,6 +15,8 @@
  */
 package com.android.systemui.tv.dagger
 
+import com.android.systemui.bundle.phone.PodModulePhone
+import com.android.settingslib.bluetooth.LocalBluetoothManager
 import com.android.systemui.dagger.DependencyProvider
 import com.android.systemui.dagger.SysUIComponent
 import com.android.systemui.dagger.SysUISingleton
@@ -45,16 +47,22 @@ import dagger.Subcomponent
             ShadelessSceneContainerFrameworkModule::class,
             ShadeDisplayAwareWindowWithoutShadeModule::class,
             SystemUIModule::class,
+            PodModulePhone::class,
             TvSystemUIBinder::class,
             TVSystemUICoreStartableModule::class,
             TvSystemUIModule::class,
             WindowRootViewBlurNotSupportedModule::class,
         ]
 )
-interface TvSysUIComponent : SysUIComponent {
+interface TvSysUIComponent : SysUIComponent, TvSysUiAppFunctionEntryPoint {
     /** Builder for a SysUIComponent. */
     @Subcomponent.Builder
     interface Builder : SysUIComponent.Builder {
         override fun build(): TvSysUIComponent
     }
+}
+
+/** Dagger EntryPoint to expose dependencies required by AppFunctions from the TvSysUIComponent. */
+interface TvSysUiAppFunctionEntryPoint {
+    fun getLocalBluetoothManager(): LocalBluetoothManager?
 }
