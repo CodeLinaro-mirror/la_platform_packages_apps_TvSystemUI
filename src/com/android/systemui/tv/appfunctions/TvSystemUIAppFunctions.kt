@@ -103,10 +103,14 @@ class TvSystemUIAppFunctions {
                 key = KEY_AUDIO_VOLUME,
                 localizedName = "Audio Volume",
                 description = "Adjusts the media volume level. Returns a raw string in the format 'currentVolume/maxVolume'.",
-                possibleValues = """{"type": "string", "pattern": "^([+-]?\\d+)(/\\d+)?$"}""",
+                possibleValues = """{"type": "string", "pattern": "^[+-]?\\d+/\\d+$"}""",
                 writable = true,
                 isDeviceContext = true,
-                hintText = "Format is 'current/max'. Use signed strings like '+5' for relative steps or unsigned like '10' for absolute levels for the current value. Never use words like 'loud' or 'mute'."
+                hintText = "To change volume, you must provide a string in 'value/max' format.\n" +
+                        "            1. Absolute: Use '10/100' to set specific level. \n" +
+                        "            2. Relative: Use '+5/100' or '-5/100'.\n" +
+                        "            3. Requirement: Always use the 'max' value currently reported by the device state.\n" +
+                        "            4. Constraint: Never use words (e.g., 'mute', 'max', 'half'). Use only the numeric ratio format."
             )
         )
 
