@@ -37,6 +37,7 @@ constructor(
     mediaOutputDialogDelegateFactory: MediaOutputDialogDelegate.Factory,
 ) :
     MediaOutputDialogManager(
+        context,
         dialogTransitionAnimator,
         mediaSwitchingControllerFactory,
         mediaOutputDialogDelegateFactory,
