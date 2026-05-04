@@ -50,10 +50,10 @@ constructor(
      * output dialog does not control a specific app, but rather the system's media output.
      */
     override fun createAndShow(
+        unusedUserHandle: UserHandle,
         unusedPackageName: String,
         aboveStatusBar: Boolean,
         view: View?,
-        unusedUserHandle: UserHandle?,
         token: MediaSession.Token?,
         useSystemColors: Boolean,
     ) {
