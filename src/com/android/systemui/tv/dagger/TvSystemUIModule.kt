@@ -71,6 +71,7 @@ import com.android.systemui.statusbar.policy.IndividualSensorPrivacyControllerIm
 import com.android.systemui.statusbar.policy.SensorPrivacyController
 import com.android.systemui.statusbar.policy.SensorPrivacyControllerImpl
 import com.android.systemui.statusbar.policy.dagger.SmartRepliesInflationModule
+import com.android.systemui.statusbar.quickactions.av.data.QuickActionsAvDataModule
 import com.android.systemui.tv.hdmi.HdmiModule
 import com.android.systemui.tv.media.TvMediaOutputDialogActivity
 import com.android.systemui.tv.media.TvMediaOutputDialogManager
@@ -132,6 +133,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
             TvNotificationsModule::class,
             TvSensorPrivacyModule::class,
             TvVolumeModule::class,
+            QuickActionsAvDataModule::class,
         ],
     subcomponents = [TvSysUIDisplaySubcomponent::class],
 )
