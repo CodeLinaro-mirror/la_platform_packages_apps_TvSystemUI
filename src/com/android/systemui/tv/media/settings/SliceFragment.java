@@ -23,6 +23,7 @@ import static com.android.tv.twopanelsettings.slices.SlicesConstants.EXTRA_PREFE
 import static com.android.tv.twopanelsettings.slices.SlicesConstants.EXTRA_PREFERENCE_KEY;
 import static com.android.tv.twopanelsettings.slices.SlicesConstants.EXTRA_SLICE_FOLLOWUP;
 
+import android.animation.AnimatorInflater;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.app.PendingIntent.CanceledException;
@@ -57,15 +58,17 @@ import androidx.lifecycle.Observer;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceDialogFragmentCompat;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.PreferenceViewHolder;
 import androidx.preference.TwoStatePreference;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.systemui.tv.media.FadingEdgeUtil;
 import com.android.systemui.tv.res.R;
-
 import com.android.tv.twopanelsettings.TwoPanelSettingsFragment.SliceFragmentCallback;
+import com.android.tv.twopanelsettings.slices.ContextSingleton;
 import com.android.tv.twopanelsettings.slices.EmbeddedSlicePreference;
 import com.android.tv.twopanelsettings.slices.HasCustomContentDescription;
 import com.android.tv.twopanelsettings.slices.HasSliceAction;
@@ -75,7 +78,6 @@ import com.android.tv.twopanelsettings.slices.SlicePreference;
 import com.android.tv.twopanelsettings.slices.SliceRadioPreference;
 import com.android.tv.twopanelsettings.slices.SliceSeekbarPreference;
 import com.android.tv.twopanelsettings.slices.SlicesConstants;
-import com.android.tv.twopanelsettings.slices.ContextSingleton;
 import com.android.tv.twopanelsettings.slices.compat.Slice;
 import com.android.tv.twopanelsettings.slices.compat.SliceItem;
 import com.android.tv.twopanelsettings.slices.compat.widget.ListContent;
@@ -227,7 +229,7 @@ public class SliceFragment extends SettingsPreferenceFragment implements Observe
             return;
         }
         // If there is followup pendingIntent returned from initial activity, send it.
-        // Otherwise send the followup pendingIntent provided by slice api.
+        // Otherwise, send the followup pendingIntent provided by slice api.
         Parcelable followupPendingIntent;
         try {
             followupPendingIntent = mFollowupPendingIntentExtrasCopy.getParcelableExtra(
@@ -485,8 +487,8 @@ public class SliceFragment extends SettingsPreferenceFragment implements Observe
             }
         }
 
-        //addPreference will reset the checked status of TwoStatePreference.
-        //So we need to add them back
+        // addPreference will reset the checked status of TwoStatePreference,
+        // so we need to add them back.
         for (int i = 0; i < screen.getPreferenceCount(); i++) {
             Preference screenPref = screen.getPreference(i);
             if (screenPref instanceof TwoStatePreference
@@ -675,9 +677,10 @@ public class SliceFragment extends SettingsPreferenceFragment implements Observe
         mScreenSubtitle = subtitle;
     }
 
+    @NonNull
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+            @NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         final ViewGroup view =
                 (ViewGroup) super.onCreateView(inflater, container, savedInstanceState);
 
@@ -707,14 +710,36 @@ public class SliceFragment extends SettingsPreferenceFragment implements Observe
                             }
                         }
                     });
+            int itemPadding =
+                    getResources().getDimensionPixelSize(R.dimen.media_dialog_item_padding);
+            recyclerView.setPadding(
+                    itemPadding, view.getPaddingTop(), itemPadding, view.getPaddingBottom());
+            recyclerView.setClipToPadding(false);
         }
 
         final View newContainer =
-                themedInflater.inflate(R.layout.media_output_settings_progress, null);
-        if (newContainer != null) {
-            ((ViewGroup) newContainer).addView(view);
-        }
+                themedInflater.inflate(R.layout.media_output_settings_progress, container, false);
+        ((ViewGroup) newContainer).addView(view);
         return newContainer;
+    }
+
+    @NonNull
+    @Override
+    protected RecyclerView.Adapter onCreateAdapter(PreferenceScreen preferenceScreen) {
+        return new PreferenceGroupAdapter(preferenceScreen) {
+            @Override
+            @NonNull
+            public PreferenceViewHolder onCreateViewHolder(
+                    @NonNull ViewGroup parent, int viewType) {
+                PreferenceViewHolder viewHolder = super.onCreateViewHolder(parent, viewType);
+                viewHolder.itemView.setStateListAnimator(
+                        AnimatorInflater.loadStateListAnimator(
+                                parent.getContext(), R.anim.media_dialog_item_state_list_animator));
+                viewHolder.itemView.setOnTouchListener(null);
+                viewHolder.itemView.setFocusableInTouchMode(false);
+                return viewHolder;
+            }
+        };
     }
 
     public void setLastFocused(Preference preference) {
@@ -750,15 +775,6 @@ public class SliceFragment extends SettingsPreferenceFragment implements Observe
             getActivity().setResult(Activity.RESULT_OK);
             getActivity().finish();
         }
-    }
-
-    private int getPreferenceActionId(Preference preference) {
-        if (preference instanceof HasSliceAction) {
-            return ((HasSliceAction) preference).getActionId() != 0
-                    ? ((HasSliceAction) preference).getActionId()
-                    : TvSettingsEnums.ENTRY_DEFAULT;
-        }
-        return TvSettingsEnums.ENTRY_DEFAULT;
     }
 
     @Override

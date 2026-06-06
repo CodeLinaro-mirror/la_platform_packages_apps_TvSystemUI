@@ -18,14 +18,12 @@ package com.android.systemui.tv.dagger
 import android.app.Activity
 import android.content.Context
 import android.hardware.SensorPrivacyManager
-import com.android.internal.logging.UiEventLogger
 import com.android.keyguard.KeyguardViewController
 import com.android.systemui.Dependency
 import com.android.systemui.Flags
 import com.android.systemui.accessibility.AccessibilityModule
 import com.android.systemui.accessibility.data.repository.AccessibilityRepositoryModule
 import com.android.systemui.animation.DialogTransitionAnimator
-import com.android.systemui.broadcast.BroadcastSender
 import com.android.systemui.communal.posturing.dagger.NoopPosturingModule
 import com.android.systemui.dagger.ReferenceSystemUIModule
 import com.android.systemui.dagger.SysUISingleton
@@ -35,7 +33,10 @@ import com.android.systemui.dock.DockManager
 import com.android.systemui.dock.DockManagerImpl
 import com.android.systemui.doze.DozeHost
 import com.android.systemui.dreams.suppression.dagger.NoOpActivityRecognitionModule
+import com.android.systemui.graphics.ImageLoaderModule
+import com.android.systemui.inputmethod.ImeSwitcherMenuModule
 import com.android.systemui.lowlight.dagger.NoopAmbientLightModeMonitorModule
+import com.android.systemui.media.dialog.MediaOutputDialogDelegate
 import com.android.systemui.media.dialog.MediaOutputDialogManager
 import com.android.systemui.media.dialog.MediaSwitchingController
 import com.android.systemui.media.muteawait.MediaMuteAwaitConnectionCli
@@ -52,7 +53,6 @@ import com.android.systemui.qs.tileimpl.QSFactoryImpl
 import com.android.systemui.screenshot.ReferenceScreenshotModule
 import com.android.systemui.settings.MultiUserUtilsModule
 import com.android.systemui.settings.UserTracker
-import com.android.systemui.settings.brightness.dagger.BrightnessSliderModule
 import com.android.systemui.shade.ShadeEmptyImplModule
 import com.android.systemui.statusbar.NotificationListener
 import com.android.systemui.statusbar.NotificationLockscreenUserManager
@@ -70,6 +70,8 @@ import com.android.systemui.statusbar.policy.IndividualSensorPrivacyController
 import com.android.systemui.statusbar.policy.IndividualSensorPrivacyControllerImpl
 import com.android.systemui.statusbar.policy.SensorPrivacyController
 import com.android.systemui.statusbar.policy.SensorPrivacyControllerImpl
+import com.android.systemui.statusbar.policy.dagger.SmartRepliesInflationModule
+import com.android.systemui.statusbar.quickactions.av.data.QuickActionsAvDataModule
 import com.android.systemui.tv.hdmi.HdmiModule
 import com.android.systemui.tv.media.TvMediaOutputDialogActivity
 import com.android.systemui.tv.media.TvMediaOutputDialogManager
@@ -107,11 +109,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
             AccessibilityModule::class,
             AccessibilityRepositoryModule::class,
             AospPolicyModule::class,
-            BrightnessSliderModule::class,
             ConnectingDisplayViewModel.StartableModule::class,
+            ImeSwitcherMenuModule::class,
             GestureModule::class,
             HdmiModule::class,
             HeadsUpEmptyImplModule::class,
+            ImageLoaderModule::class,
             MediaMuteAwaitConnectionCli.StartableModule::class,
             MultiUserUtilsModule::class,
             NearbyMediaDevicesManager.StartableModule::class,
@@ -124,15 +127,23 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
             ReferenceNotificationsModule::class,
             ReferenceScreenshotModule::class,
             ShadeEmptyImplModule::class,
+            SmartRepliesInflationModule::class,
             StatusBarEventsModule::class,
             SysUIUnfoldStartableModule::class,
             TvNotificationsModule::class,
             TvSensorPrivacyModule::class,
             TvVolumeModule::class,
+            QuickActionsAvDataModule::class,
         ],
-    subcomponents = [SystemUIDisplaySubcomponent::class],
+    subcomponents = [TvSysUIDisplaySubcomponent::class],
 )
 abstract class TvSystemUIModule {
+
+    @Binds
+    abstract fun displaySubcomponentFactory(
+        tvDisplaySubcomponentFactory: TvSysUIDisplaySubcomponent.Factory
+    ): SystemUIDisplaySubcomponent.Factory
+
     @Binds
     abstract fun bindNotificationLockscreenUserManager(
         notificationLockscreenUserManager: NotificationLockscreenUserManagerImpl
@@ -242,17 +253,15 @@ abstract class TvSystemUIModule {
         @Provides
         fun provideMediaOutputDialogFactory(
             context: Context,
-            broadcastSender: BroadcastSender,
-            uiEventLogger: UiEventLogger,
             dialogTransitionAnimator: DialogTransitionAnimator,
             mediaSwitchingControllerFactory: MediaSwitchingController.Factory,
+            mediaOutputDialogDelegateFactory: MediaOutputDialogDelegate.Factory,
         ): MediaOutputDialogManager =
             TvMediaOutputDialogManager(
                 context,
-                broadcastSender,
-                uiEventLogger,
                 dialogTransitionAnimator,
                 mediaSwitchingControllerFactory,
+                mediaOutputDialogDelegateFactory,
             )
 
         @Provides

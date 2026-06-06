@@ -27,6 +27,7 @@ android_app {
         "mockito-kotlin-nodeps",
         "SystemUI-tests-base",
         "TvSystemUI-core",
+        "com.android.extensions.appfunctions.stubs",
     ],
     manifest: "AndroidManifest.xml",
     javacflags: [
@@ -51,15 +52,17 @@ android_robolectric_test {
     srcs: [
         "src/**/*.kt",
         ":platform-test-screenshot-rules",
-        ":SystemUI-tests-utils",
     ],
     // Do not add any new libraries here, they should be added to TvSystemUIRobo above.
     static_libs: [
         "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui-test-junit4",
         "androidx.test.uiautomator_uiautomator",
         "androidx.test.ext.junit",
         "inline-mockito-robolectric-prebuilt",
         "uiautomator-helpers",
+        "SystemUI_test_fixtures",
+        "kosmos",
     ],
     libs: [
         "android.test.runner.impl",
