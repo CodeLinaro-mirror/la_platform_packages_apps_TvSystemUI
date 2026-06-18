@@ -53,6 +53,7 @@ constructor(
         unusedUserHandle: UserHandle,
         unusedPackageName: String,
         aboveStatusBar: Boolean,
+        dialogContext: Context?,
         view: View?,
         token: MediaSession.Token?,
         useSystemColors: Boolean,
