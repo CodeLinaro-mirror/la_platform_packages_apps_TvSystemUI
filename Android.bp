@@ -52,7 +52,6 @@ android_library {
         "TwoPanelSettingsLib",
         // AppFunctions
         "androidx.appfunctions_appfunctions",
-        "androidx.appfunctions_appfunctions-service",
         "com.android.systemui.bundle.core_dagger",
     ],
     javacflags: ["-Adagger.fastInit=enabled"],
@@ -65,9 +64,6 @@ android_library {
         "androidx.appfunctions_appfunctions-compiler-plugin",
     ],
     enable_ksp: true,
-    annotation_processor_flags: [
-        "appfunctions\\\\:aggregateAppFunctions=true",
-    ],
     libs: ["com.android.extensions.appfunctions.stubs.system"],
     optional_uses_libs: ["com.android.extensions.appfunctions"],
 }
