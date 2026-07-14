@@ -68,6 +68,7 @@ android_library {
     annotation_processor_flags: [
         "appfunctions\\\\:aggregateAppFunctions=true",
     ],
+    libs: ["com.android.extensions.appfunctions.stubs.system"],
     optional_uses_libs: ["com.android.extensions.appfunctions"],
 }
 
