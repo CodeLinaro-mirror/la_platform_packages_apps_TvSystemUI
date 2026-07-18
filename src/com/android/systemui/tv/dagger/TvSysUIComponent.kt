@@ -66,4 +66,6 @@ interface TvSysUIComponent : SysUIComponent, TvSysUiAppFunctionEntryPoint {
 /** Dagger EntryPoint to expose dependencies required by AppFunctions from the TvSysUIComponent. */
 interface TvSysUiAppFunctionEntryPoint {
     fun getLocalBluetoothManager(): LocalBluetoothManager?
+
+    fun getContext(): android.content.Context
 }
