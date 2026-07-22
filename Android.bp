@@ -53,6 +53,7 @@ android_library {
         // AppFunctions
         "androidx.appfunctions_appfunctions",
         "com.android.systemui.bundle.core_dagger",
+        "com.android.systemui.bundle.legacy_dagger",
     ],
     javacflags: ["-Adagger.fastInit=enabled"],
     platform_apis: true,
