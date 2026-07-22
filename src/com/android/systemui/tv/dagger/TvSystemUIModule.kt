@@ -51,6 +51,7 @@ import com.android.systemui.privacy.PrivacyItemMonitor
 import com.android.systemui.qs.dagger.QSModule
 import com.android.systemui.qs.tileimpl.QSFactoryImpl
 import com.android.systemui.screenshot.ReferenceScreenshotModule
+import com.android.systemui.selectiontoolbar.dagger.SelectionToolbarModule
 import com.android.systemui.settings.MultiUserUtilsModule
 import com.android.systemui.settings.UserTracker
 import com.android.systemui.shade.ShadeEmptyImplModule
@@ -132,6 +133,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
             TvSensorPrivacyModule::class,
             TvVolumeModule::class,
             QuickActionsAvDataModule::class,
+            SelectionToolbarModule::class,
         ],
     subcomponents = [TvSysUIDisplaySubcomponent::class],
 )
