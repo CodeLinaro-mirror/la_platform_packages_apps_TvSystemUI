@@ -17,6 +17,8 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- no translation found for app_functions_display_description (3516113182855077818) -->
+    <skip />
     <string name="notification_vpn_connected" msgid="3759650739592615548">"VPN이 연결됨"</string>
     <string name="notification_vpn_disconnected" msgid="4645099900080931794">"VPN 연결이 해제됨"</string>
     <string name="notification_disclosure_vpn_text" msgid="5776051625744545968">"<xliff:g id="VPN_APP">%1$s</xliff:g>에 연결됨"</string>
