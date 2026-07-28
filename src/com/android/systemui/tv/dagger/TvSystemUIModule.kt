@@ -28,7 +28,6 @@ import com.android.systemui.communal.posturing.dagger.NoopPosturingModule
 import com.android.systemui.dagger.ReferenceSystemUIModule
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.display.dagger.SystemUIDisplaySubcomponent
-import com.android.systemui.display.ui.viewmodel.ConnectingDisplayViewModel
 import com.android.systemui.dock.DockManager
 import com.android.systemui.dock.DockManagerImpl
 import com.android.systemui.doze.DozeHost
@@ -108,7 +107,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
             AccessibilityModule::class,
             AccessibilityRepositoryModule::class,
             AospPolicyModule::class,
-            ConnectingDisplayViewModel.StartableModule::class,
             ImeSwitcherMenuModule::class,
             GestureModule::class,
             HdmiModule::class,
