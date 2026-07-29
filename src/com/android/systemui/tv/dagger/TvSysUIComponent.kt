@@ -17,6 +17,7 @@ package com.android.systemui.tv.dagger
 
 import com.android.settingslib.bluetooth.LocalBluetoothManager
 import com.android.systemui.bundle.core.PodModuleCore
+import com.android.systemui.bundle.legacy.PodModuleLegacy
 import com.android.systemui.dagger.DependencyProvider
 import com.android.systemui.dagger.SysUIComponent
 import com.android.systemui.dagger.SysUISingleton
@@ -48,6 +49,7 @@ import dagger.Subcomponent
             ShadeDisplayAwareWindowWithoutShadeModule::class,
             SystemUIModule::class,
             PodModuleCore::class,
+            PodModuleLegacy::class,
             PodModuleTv::class,
             TvSystemUIBinder::class,
             TVSystemUICoreStartableModule::class,
