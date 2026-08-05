@@ -52,6 +52,7 @@ android_library {
         "TwoPanelSettingsLib",
         // AppFunctions
         "androidx.appfunctions_appfunctions",
+        "com.android.systemui.auth.biometrics.fingerprint.udfps.stubs_dagger",
         "com.android.systemui.bundle.core_dagger",
         "com.android.systemui.bundle.legacy_dagger",
     ],
