@@ -42,6 +42,8 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:backgroundDimAmount">0.2</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+
     </style>
 
     <style name="BottomSheet.TitleText">
