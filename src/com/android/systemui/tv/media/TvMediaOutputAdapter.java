@@ -438,6 +438,7 @@ public class TvMediaOutputAdapter extends RecyclerView.Adapter<RecyclerView.View
             mSubtitle.setVisibility(View.GONE);
             mRadioButton.setVisibility(View.GONE);
 
+            mWidget.setOnFocusChangeListener((view, focused) -> mTitle.setSelected(focused));
             mWidget.setOnClickListener(v -> launchBluetoothSettings());
         }
 
