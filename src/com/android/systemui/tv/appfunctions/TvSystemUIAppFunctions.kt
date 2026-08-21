@@ -16,6 +16,7 @@
 
 package com.android.systemui.tv.appfunctions
 
+import android.content.Context
 import android.media.MediaRoute2Info
 import android.media.RoutingChangeInfo
 import android.util.Log
@@ -26,6 +27,7 @@ import com.android.settingslib.media.MediaDevice
 import com.android.systemui.SystemUIAppComponentFactoryBase
 import com.android.systemui.tv.dagger.TvSysUIComponent
 import com.android.systemui.tv.media.MediaOutputUtil
+import com.android.systemui.tv.res.R
 import com.google.android.appfunctions.schema.devicestate.v1.DeviceStateItem
 import com.google.android.appfunctions.schema.devicestate.v1.DeviceStateItemMetadata as V1DeviceStateItemMetadata
 import com.google.android.appfunctions.schema.devicestate.v1.DeviceStateItemsResponse
@@ -36,6 +38,7 @@ import com.google.android.appfunctions.schema.devicestate.v1.LocalizedString
 import com.google.android.appfunctions.schema.devicestate.v1.PerScreenMetadata
 import com.google.android.appfunctions.schema.devicestate.v1.SetDeviceStateItemParams
 import com.google.android.appfunctions.schema.devicestate.v1.SetDeviceStateItemResponse as V1SetDeviceStateItemResponse
+import java.util.Locale
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
 import org.json.JSONObject
@@ -44,10 +47,15 @@ class TvSystemUIAppFunctions() {
     private val TAG = "TvSystemUIAppFunctions"
     private val DEBUG = false
 
+    private fun getEntryPoint(): TvSysUIComponent {
+        return SystemUIAppComponentFactoryBase.systemUIInitializer?.sysUIComponent
+            as? TvSysUIComponent ?: throw IllegalStateException("TvSysUIComponent not found")
+    }
+
+    private fun getContext(): Context = getEntryPoint().getContext()
+
     private fun getLocalMediaManager(): LocalMediaManager {
-        val entryPoint =
-            SystemUIAppComponentFactoryBase.systemUIInitializer?.sysUIComponent as? TvSysUIComponent
-                ?: throw IllegalStateException("TvSysUIComponent not found")
+        val entryPoint = getEntryPoint()
         val context = entryPoint.getContext()
         val localBluetoothManager = entryPoint.getLocalBluetoothManager()
         val mInfoMediaManager =
@@ -73,14 +81,21 @@ class TvSystemUIAppFunctions() {
     suspend fun getDeviceStateMetadata(
         getDeviceStateMetadataParams: GetDeviceStateMetadataParams
     ): DeviceStateMetadataResponse {
-        Log.d(TAG, "getDeviceStateMetadata called")
+        if (DEBUG) {
+            Log.d(TAG, "getDeviceStateMetadata called")
+        }
+        val context = getContext()
         val metadataList = mutableListOf<V1DeviceStateItemMetadata>()
 
         // Metadata for listing audio output devices
         metadataList.add(
             V1DeviceStateItemMetadata(
                 key = KEY_AUDIO_OUTPUT_DEVICES,
-                name = LocalizedString("Available Audio Output Devices"),
+                name =
+                    LocalizedString(
+                        english = "Available Audio Output Devices",
+                        localized = context.getString(R.string.available_audio_output_devices),
+                    ),
                 purpose =
                     "Returns a list of all hardware audio outputs. Use the 'id' field from " +
                         "this list when calling KEY_AUDIO_OUTPUT_DEVICE_CURRENT.",
@@ -99,7 +114,11 @@ class TvSystemUIAppFunctions() {
         metadataList.add(
             V1DeviceStateItemMetadata(
                 key = KEY_AUDIO_OUTPUT_DEVICE_CURRENT,
-                name = LocalizedString("Current Audio Output Device"),
+                name =
+                    LocalizedString(
+                        english = "Current Audio Output Device",
+                        localized = context.getString(R.string.current_audio_output_device),
+                    ),
                 purpose =
                     "The 'id' of the active audio output. Matches an 'id' from " +
                         "KEY_AUDIO_OUTPUT_DEVICES.",
@@ -117,7 +136,7 @@ class TvSystemUIAppFunctions() {
             )
 
         return DeviceStateMetadataResponse(
-            deviceLocale = "en-US",
+            deviceLocale = Locale.getDefault().toLanguageTag(),
             perScreenMetadata = listOf(perScreen),
         )
     }
@@ -125,10 +144,12 @@ class TvSystemUIAppFunctions() {
     suspend fun getDeviceStateItems(
         getDeviceStateItemsParams: List<GetDeviceStateItemParams>
     ): DeviceStateItemsResponse {
-        Log.d(
-            TAG,
-            "getDeviceStateItems called with keys: ${getDeviceStateItemsParams.map { it.key }}",
-        )
+        if (DEBUG) {
+            Log.d(
+                TAG,
+                "getDeviceStateItems called with keys: ${getDeviceStateItemsParams.map { it.key }}",
+            )
+        }
         val responses = mutableListOf<DeviceStateItem>()
 
         for (param in getDeviceStateItemsParams) {
@@ -157,7 +178,9 @@ class TvSystemUIAppFunctions() {
     ): V1SetDeviceStateItemResponse {
         val key = setDeviceStateItemParams.key
         val value = setDeviceStateItemParams.value
-        Log.d(TAG, "setDeviceStateItem called with key: $key, value: $value")
+        if (DEBUG) {
+            Log.d(TAG, "setDeviceStateItem called with key: $key, value: $value")
+        }
         return when (key) {
             KEY_AUDIO_OUTPUT_DEVICE_CURRENT -> {
                 val result = setAudioOutputDevice(value)
@@ -180,14 +203,17 @@ class TvSystemUIAppFunctions() {
 
     /** Get the metadata for all device state items. */
     suspend fun getDeviceStateMetadata(): DeviceMetadataResponse {
-        Log.d(TAG, "getDeviceStateMetadata called")
+        if (DEBUG) {
+            Log.d(TAG, "getDeviceStateMetadata called")
+        }
+        val context = getContext()
         val metadataList = mutableListOf<DeviceStateItemMetadata>()
 
         // Metadata for listing audio output devices
         metadataList.add(
             DeviceStateItemMetadata(
                 key = KEY_AUDIO_OUTPUT_DEVICES,
-                localizedName = "Available Audio Output Devices",
+                localizedName = context.getString(R.string.available_audio_output_devices),
                 description =
                     "Returns a list of all hardware audio outputs. Use the 'id' field from " +
                         "this list when calling KEY_AUDIO_OUTPUT_DEVICE_CURRENT.",
@@ -208,7 +234,7 @@ class TvSystemUIAppFunctions() {
         metadataList.add(
             DeviceStateItemMetadata(
                 key = KEY_AUDIO_OUTPUT_DEVICE_CURRENT,
-                localizedName = "Current Audio Output Device",
+                localizedName = context.getString(R.string.current_audio_output_device),
                 description =
                     "The 'id' of the active audio output. Matches an 'id' from " +
                         "KEY_AUDIO_OUTPUT_DEVICES.",
@@ -220,12 +246,17 @@ class TvSystemUIAppFunctions() {
             )
         )
 
-        return DeviceMetadataResponse(deviceLocale = "en-US", deviceStateMetadata = metadataList)
+        return DeviceMetadataResponse(
+            deviceLocale = Locale.getDefault().toLanguageTag(),
+            deviceStateMetadata = metadataList,
+        )
     }
 
     /** Get device state items by their keys. */
     suspend fun getDeviceState(keys: List<String>): GetDeviceStateResponse {
-        Log.d(TAG, "getDeviceState called with keys: $keys")
+        if (DEBUG) {
+            Log.d(TAG, "getDeviceState called with keys: $keys")
+        }
         val responses = mutableListOf<GetDeviceStateItemResponse>()
 
         for (key in keys) {
@@ -254,7 +285,9 @@ class TvSystemUIAppFunctions() {
 
     /** Set a single device state item by its key. */
     suspend fun setDeviceState(key: String, value: String): SetDeviceStateItemResponse {
-        Log.d(TAG, "setDeviceState called with key: $key, value: $value")
+        if (DEBUG) {
+            Log.d(TAG, "setDeviceState called with key: $key, value: $value")
+        }
         return when (key) {
             KEY_AUDIO_OUTPUT_DEVICE_CURRENT -> {
                 val result = setAudioOutputDevice(value)
