@@ -52,7 +52,6 @@ constructor(
     override fun createAndShow(
         unusedUserHandle: UserHandle,
         unusedPackageName: String,
-        aboveStatusBar: Boolean,
         dialogContext: Context?,
         view: View?,
         token: MediaSession.Token?,
